@@ -9,13 +9,12 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:
 
 /* ---------- on the page ---------- */
 const BASE=300, RATIO=1310/960, slip=document.getElementById("slip");
-const cv=$("canvas","fx"), boat=$("div","ship",`<div class="ship-in">${BOAT}<button class="grab" type="button" aria-label="Shipdit the tugboat. Press to toot the horn."></button><button class="mate" type="button" tabindex="-1" aria-label="Poke the first mate"></button></div>`);
+const cv=$("canvas","fx"), boat=$("div","ship",`<div class="ship-in">${BOAT}<button class="grab" type="button" aria-label="Shipdit the tugboat. Press to poke him."></button><button class="mate" type="button" tabindex="-1" aria-label="Poke the first mate"></button></div>`);
 const bub=$("button","bub"); bub.type="button"; bub.hidden=true;
-const ring=$("div","ring",'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="19" fill="none" stroke="#2a1a2e" stroke-width="20"/><circle cx="30" cy="30" r="19" fill="none" stroke="#fff" stroke-width="13"/><circle cx="30" cy="30" r="19" fill="none" stroke="#dc1f3c" stroke-width="13" stroke-dasharray="14.92"/></svg>'); ring.hidden=true;
 const chat=$("div","chat",`<div class="chat-top"><b>Shipdit</b><span>Toy boat. Saves nothing you type.</span><button type="button" class="x" aria-label="Close chat"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div><div class="log" tabindex="0" aria-label="Chat with Shipdit"></div><div class="chips"></div><form autocomplete="off"><input maxlength="140" aria-label="Say something to Shipdit" placeholder="Say something" enterkeyhint="send"><button class="send" type="submit">Send</button></form>`);
 chat.setAttribute("role","dialog"); chat.setAttribute("aria-label","Chat with Shipdit"); chat.hidden=true;
 const sr=$("div","sr"); sr.setAttribute("role","status");
-document.body.append(cv,ring,chat,boat,bub,sr);
+document.body.append(cv,chat,boat,bub,sr);
 const inner=boat.firstChild, grab=boat.querySelector(".grab"), mate=boat.querySelector(".mate"), eyes=boat.querySelector(".b-eyes"), poopEl=boat.querySelector(".b-poop");
 const log=chat.querySelector(".log"), chipBox=chat.querySelector(".chips"), form=chat.querySelector("form"), input=form.firstChild;
 
@@ -24,7 +23,6 @@ let ac, out, muted=store.get("shipdit-mute")==="1";
 const wakeAudio=()=>{if(muted)return null;try{if(!ac){ac=new (window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination)}if(ac.state!=="running")ac.resume();return ac}catch{return null}};
 const tone=(f,t,d,{type="sine",v=.2,to=f,lp=0}={})=>{if(muted||!ac)return;const s=ac.currentTime+t,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+Math.min(.03,d/3));g.gain.setValueAtTime(v,s+d*.6);g.gain.exponentialRampToValueAtTime(.0001,s+d);let n=o;if(lp){const l=ac.createBiquadFilter();l.type="lowpass";l.frequency.value=lp;o.connect(l);n=l}n.connect(g).connect(out);o.start(s);o.stop(s+d+.02)};
 const sfx={
-  toot:()=>{const k=.94+Math.random()*.12;for(const [t,d] of [[0,.16],[.22,.42]])for(const f of [174,220,261])tone(f*k,t,d,{type:"sawtooth",v:.1,lp:900,to:f*k*.98})},
   boop:()=>tone(420,0,.12,{v:.25,to:760}),
   bonk:()=>tone(190,0,.18,{type:"triangle",v:.4,to:70}),
   whee:()=>tone(360,0,.5,{v:.16,to:1150}),
@@ -62,14 +60,13 @@ const placeBub=()=>{if(bub.hidden)return;const s=scale*BASE,w=bub.offsetWidth,h=
 let mouthT=0; const wiggleMouth=ms=>{boat.classList.add("talk");clearTimeout(mouthT);mouthT=setTimeout(()=>boat.classList.remove("talk"),ms)};
 
 /* ---------- how he moves ---------- */
-let x=0,y=0,vx=0,vy=0,rot=0,spin=0,flip=1,face=1,scale=1,hop=0,hopV=0,mode="home",px=-1,py=-1,overLink=false,lastMove=0,tapAt=0,lastTouch=performance.now(),asleep=false,hold=null,toots=0,tootAt=0,bonks=0,ringOn=null,catches=0,last=0,wakeT=0,puffT=0;
+let x=0,y=0,vx=0,vy=0,rot=0,spin=0,flip=1,face=1,scale=1,hop=0,hopV=0,mode="home",px=-1,py=-1,overLink=false,lastMove=0,tapAt=0,lastTouch=performance.now(),asleep=false,hold=null,pokes=0,pokedAt=0,bonks=0,last=0,wakeT=0,puffT=0;
 const small=()=>W<701;
 const atTop=()=>slip.getBoundingClientRect().bottom>H*.3;
 const homeSpot=()=>{const r=slip.getBoundingClientRect();return{x:r.left+r.width/2,y:r.bottom-wantScale()*BASE*RATIO*.5-4}};
 const wantScale=()=>!chat.hidden?(small()?.33:.5):atTop()?(small()?.66:mode==="home"?.94:.74):(small()?.3:.46);
 const goal=()=>{const s=scale*BASE,hw=s*.46,hh=s*.6;
   if(!chat.hidden){const r=chat.getBoundingClientRect();return{x:r.left+r.width*.74,y:Math.max(hh,r.top-s*.5)}}
-  if(ringOn)return{x:ringOn.x,y:ringOn.y-s*.2};
   const now=performance.now(); let g;
   if(calm||now-lastMove>7000&&!(touch&&now-tapAt<5000))g=null;
   else if(px>=0){const dx=x-px,dy=y-py,d=Math.hypot(dx,dy)||1,far=s*.62+(overLink?70:0);
@@ -89,9 +86,7 @@ const step=now=>{const dt=Math.min(.034,(now-last)/1000||.016);last=now;
     if(hit){bonks++;spin=vx*.9;sfx.bonk();sfx.splash();splash(x,y+s*.3);if(bonks===2)say(pick(TALK.bonk),1200)}
     if(Math.hypot(vx,vy)<90){mode="follow";lastMove=now;px=touch?x:px}}
   else{const g=goal();
-    if(calm){x=g.x;y=g.y}else{const docked=mode==="home"||!chat.hidden,k=ringOn?26:docked?30:16,c=ringOn?6.5:docked?10:7;vx+=((g.x-x)*k-vx*c)*dt;vy+=((g.y-y)*k-vy*c)*dt;const v=Math.hypot(vx,vy),m=1500;if(v>m){vx*=m/v;vy*=m/v}x+=vx*dt;y+=vy*dt}}
-  if(ringOn){ringOn.x+=ringOn.vx*dt;ringOn.y+=ringOn.vy*dt;const f=Math.exp(-2.2*dt);ringOn.vx*=f;ringOn.vy*=f;ringOn.x=clamp(ringOn.x,34,W-34);ringOn.y=clamp(ringOn.y,60,H-40);ringOn.t+=dt;ring.style.transform=`translate(${ringOn.x-30}px,${ringOn.y-30}px) rotate(${ringOn.t*(ringOn.vx||60)*.8}deg)`;
-    if(ringOn.t>.7&&Math.hypot(ringOn.x-x,ringOn.y-y)<s*.45||calm&&ringOn.t>.5||ringOn.t>6)caught()}
+    if(calm){x=g.x;y=g.y}else{const docked=mode==="home"||!chat.hidden,k=docked?30:16,c=docked?10:7;vx+=((g.x-x)*k-vx*c)*dt;vy+=((g.y-y)*k-vy*c)*dt;const v=Math.hypot(vx,vy),m=1500;if(v>m){vx*=m/v;vy*=m/v}x+=vx*dt;y+=vy*dt}}
   const speed=Math.hypot(vx,vy);
   if(Math.abs(vx)>70&&mode!=="held")face=vx>0?-1:1; if(!chat.hidden)face=1;
   flip+=(face-flip)*Math.min(1,dt*16);
@@ -103,7 +98,7 @@ const step=now=>{const dt=Math.min(.034,(now-last)/1000||.016);last=now;
   boat.style.transform=`translate(${x-BASE/2}px,${y-BASE*RATIO/2+bob-hop}px) rotate(${rot}deg) scale(${scale})`;
   inner.style.transform=`scaleX(${Math.abs(flip)<.5?.5*Math.sign(flip||1):flip})`;
   // eyes on the visitor
-  const tx=ringOn?ringOn.x:px<0?x:px,ty=ringOn?ringOn.y:px<0?y+40:py,ex=tx-x,ey=ty-(y-s*.05),ed=Math.hypot(ex,ey)||1,k=Math.min(1,ed/120);
+  const tx=px<0?x:px,ty=px<0?y+40:py,ex=tx-x,ey=ty-(y-s*.05),ed=Math.hypot(ex,ey)||1,k=Math.min(1,ed/120);
   eyes.style.transform=`translate(${ex/ed*20*k*Math.sign(flip||1)}px,${ey/ed*15*k}px)`;
   if(!asleep&&chat.hidden&&mode==="home"&&now-lastTouch>24000){asleep=true;boat.classList.add("shut");say(pick(TALK.sleepy),4000)}
   draw(dt);placeBub();if(!document.hidden)requestAnimationFrame(step)};
@@ -113,10 +108,8 @@ const blink=()=>{if(!asleep){boat.classList.add("shut");setTimeout(()=>asleep||b
 
 /* ---------- toys ---------- */
 const jump=v=>{if(!calm&&hop===0)hopV=v||430};
-const toot=quiet=>{wakeAudio();sfx.toot();puff(4,1.8);jump();const n=performance.now();toots=n-tootAt<1400?toots+1:1;tootAt=n;boat.classList.add("wow");setTimeout(()=>boat.classList.remove("wow"),650);
-  if(toots===6&&!calm){spin=1080;mode="fling";vx=(Math.random()<.5?-1:1)*900;vy=-500;bonks=0;if(!quiet)say(pick(TALK.tooMuch))}else if(!quiet&&(toots===1||toots%3===0))say(pick(TALK.toot),1300)};
-const toss=()=>{if(ringOn)return;if(!chat.hidden)closeChat();wakeAudio();stir(true);sfx.boop();const a=Math.random()*6.28,far=Math.min(W,H)*(1.1+Math.random()*.7);ringOn={x,y,vx:Math.cos(a)*far+(x<W/2?1:-1)*W*.7,vy:Math.sin(a)*far*.8,t:0};ring.hidden=false;say(pick(TALK.chase),1000)};
-const caught=()=>{const p=ringOn;ringOn=null;ring.hidden=true;catches++;sfx.catch();sfx.splash();party(p.x,p.y);jump(520);lastMove=performance.now();px=touch?p.x:px;py=touch?p.y:py;say(catches%5===0?`That's ${catches} catches. I'm basically a dog.`:pick(TALK.caught),1700)};
+const poke=quiet=>{wakeAudio();sfx.boop();puff(4,1.8);jump();const n=performance.now();pokes=n-pokedAt<1400?pokes+1:1;pokedAt=n;boat.classList.add("wow");setTimeout(()=>boat.classList.remove("wow"),650);
+  if(pokes===6&&!calm){spin=1080;mode="fling";vx=(Math.random()<.5?-1:1)*900;vy=-500;bonks=0;if(!quiet)say(pick(TALK.tooMuch))}else if(!quiet&&(pokes===1||pokes%3===0))say(pick(TALK.poke),1300)};
 const pokeMate=()=>{wakeAudio();stir(true);sfx.giggle();poopEl.classList.remove("boing");void poopEl.getBoundingClientRect();poopEl.classList.add("boing");say(pick(TALK.poop))};
 mate.onclick=pokeMate;
 
@@ -125,18 +118,16 @@ grab.addEventListener("pointermove",e=>{if(!hold)return;if(!hold.moved&&Math.hyp
 const drop=()=>{if(!hold)return;const h=hold;hold=null;boat.classList.remove("wow");if(h.moved){suppress=true;setTimeout(()=>suppress=false,60);const v=Math.hypot(vx,vy);if(v>420){const m=Math.min(1,2600/v);vx*=m;vy*=m;spin=vx*.5;bonks=0;mode="fling";sfx.whee();say(pick(TALK.thrown),1300)}else{mode="follow";lastMove=performance.now();if(touch){px=x;py=y;tapAt=lastMove}sfx.splash();splash(x,y+scale*BASE*.4)}}};
 let suppress=false;
 grab.addEventListener("pointerup",drop);grab.addEventListener("pointercancel",drop);
-grab.onclick=()=>{if(suppress)return;stir(true);toot(!chat.hidden)};
+grab.onclick=()=>{if(suppress)return;stir(true);poke(!chat.hidden)};
 
 addEventListener("pointermove",e=>{if(touch||e.pointerType==="touch")return;px=e.clientX;py=e.clientY;lastMove=performance.now();overLink=!!(e.target.closest&&e.target.closest("a,.btn,.toys button,nav button"));if(asleep)stir()},{passive:true});
 addEventListener("click",e=>{if(e.target.closest("a,button,input,.chat,.card,p,h1,h2"))return;wakeAudio();stir(true);bit({kind:"wake",x:e.clientX,y:e.clientY,r:8,grow:130,life:.7});px=e.clientX;py=e.clientY;lastMove=tapAt=performance.now()});
-if(touch)addEventListener("scroll",()=>{if(!ringOn&&mode==="follow")lastMove=tapAt=0},{passive:true});
+if(touch)addEventListener("scroll",()=>{if(mode==="follow")lastMove=tapAt=0},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!chat.hidden)closeChat()});
 // he has thoughts about each project
 const told={}; const remark=el=>{const p=[...GAMES,...APPLICATIONS].find(q=>q.name===el.dataset.name);if(p&&p.boat&&!told[p.name]&&chat.hidden&&bub.hidden&&mode!=="held"){told[p.name]=1;say(p.boat,4600)}};
 document.querySelectorAll(".card").forEach(c=>c.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")remark(c)}));
 if(touch&&"IntersectionObserver"in window){const io=new IntersectionObserver(l=>l.forEach(i=>i.isIntersecting&&remark(i.target)),{threshold:.85});document.querySelectorAll(".card").forEach(c=>io.observe(c))}
-document.getElementById("t-toot").onclick=()=>{stir(true);toot()};
-document.getElementById("t-ring").onclick=toss;
 document.getElementById("t-talk").onclick=()=>openChat();
 bub.onclick=()=>openChat();
 
@@ -162,7 +153,7 @@ const think=raw=>{const t=" "+plain(raw)+" ", w=t.trim().split(" ");
   if(game==="mood"){game=null;const g=live(GAMES),q=/break|smash|blow|chaos|shoot/.test(t)?"BREAKPOINT":/plan|think|football|dice/.test(t)?"Gridiron Tactics":/robot|mech|build|upgrade/.test(t)?"SYNERGON":"",p=g.find(p=>p.name===q);if(p)return about(p)}
   if(/\bwho (made|built|owns|runs|is behind|created)\b/.test(t))return{say:"Shipdit did! That's the streamer and builder behind all of this. That's all you'll get out of me, but the socials will tell you more.",chips:link("Twitch").concat(START.slice(0,2))};
   if(/\bwho are you|your name|what are you\b/.test(t))return{say:"I'm Shipdit! Tugboat, greeter, professional floater."};
-  if(/\bhow old are you\b/.test(t))return{say:"Old enough to float. Young enough to toot about it."};
+  if(/\bhow old are you\b/.test(t))return{say:"Old enough to float. Young enough to splash about it."};
   if(PRIVATE.test(t)&&WHO.test(t)&&!/\b(how|does|do) (it|this|that) works?\b/.test(t))return{say:fresh(TALK.privateInfo)};
   const all=[...live(GAMES),...live(APPLICATIONS)], hit=all.find(p=>{const n=plain(p.name).replace(/^the /,"");return t.includes(n)||n.split(" ").some(k=>k.length>5&&t.includes(" "+k+" "))}); if(hit)return about(hit);
   if(/\b(another|something else|different)\b/.test(t))return about(pick(all.filter(p=>p.name!==lastSay)));
@@ -171,12 +162,10 @@ const think=raw=>{const t=" "+plain(raw)+" ", w=t.trim().split(" ");
   if(/\b(apps?|applications?|tools?)\b/.test(t))return live(APPLICATIONS).length?about(live(APPLICATIONS)[0]):{say:"No applications docked right now."};
   if(/\b(seek|hide|guess|treasure)\b/.test(t)){game="seek";treasure=1+Math.random()*20|0;tries=0;return{say:"I hid a treasure under one of 20 waves. Guess a number from 1 to 20 and I'll say warmer or colder.",chips:["5","10","15"]}}
   if(/\b(trick|spin|flip|dance|jump)\b/.test(t))return{say:pick(["Behold!","Watch this!","I practiced this one."]),act:()=>{sfx.whee();jump(620);boat.classList.remove("roll");void boat.offsetWidth;boat.classList.add("roll");party(x,y)},chips:["Again! Trick!","Tell me a secret","Pick a game for me"]};
-  if(/\b(toot|honk|horn|beep)\b/.test(t))return{say:fresh(TALK.toot),act:()=>toot(true)};
-  if(/\b(fetch|ring|throw|toss)\b/.test(t))return{say:"Say no more. Watch the water!",act:()=>setTimeout(()=>{closeChat();toss()},900)};
   if(/\b(jokes?|funny|laugh)\b/.test(t))return{say:fresh(TALK.jokes),chips:["Another joke","Tell me a fact","Pick a game for me"]};
   if(/\b(facts?|learn|teach)\b/.test(t))return{say:fresh(TALK.facts),chips:["Another fact","Tell me a joke","Hide and seek"]};
   if(/\bsecrets?\b/.test(t))return{say:fresh(TALK.secret)};
-  if(/\b(help|can you do|what do you do)\b/.test(t))return{say:"I pick games, tell jokes, hide treasure, do tricks and toot. Mostly toot."};
+  if(/\b(help|can you do|what do you do)\b/.test(t))return{say:"I pick games, tell jokes, hide treasure and do tricks. Mostly I float."};
   let best=null,top=0;for(const a of TALK.answers){const n=a.words.split(" ").filter(k=>w.includes(k)).length;if(n>=(a.need||1)&&n>top){top=n;best=a}}
   if(best){lost=0;return{say:fresh(best.say),chips:best.go?link(best.go).concat(START.slice(0,2)):START}}
   return{say:TALK.lost[lost++%TALK.lost.length]}};
