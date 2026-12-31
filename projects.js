@@ -3,6 +3,7 @@
    HIDE SOMETHING:   change  hidden: false  to  hidden: true
    SHOW IT AGAIN:    change it back to  hidden: false
    TAKE OFF THE UNDER CONSTRUCTION TAPE:  change  building: true  to  building: false
+   SHOW THE MATURE AUDIENCE WARNING:      mature: true
 
    WHAT THE BOAT SAYS ABOUT IT:  the  boat:  line
 
@@ -12,45 +13,49 @@
 const GAMES = [
   {
     name: "SYNERGON",
-    boat: "SYNERGON! Your mech does the fighting, you do the scheming. I'd be a great mech.",
+    boat: "In SYNERGON, your mech fights on its own and you choose its upgrades.",
     hidden: false,
     building: true,
+    mature: false,
     link: "https://shipdit.github.io/SYNERGON/",
     image: "img/synergon.webp",
-    text: "Your mech fights by itself. You pick its upgrades. Stack synergies, unlock a whole hangar of pilots, and see how long your build survives.",
-    status: "Playable now, with new pilots on the way",
+    text: "Your mech fights on its own, and you choose its upgrades. Combine upgrades that work well together, unlock new pilots, and survive as long as you can.",
+    status: "Playable now. New pilots are still being added.",
     button: "Play SYNERGON"
   },
   {
     name: "BREAKPOINT",
-    boat: "BREAKPOINT: if you can see it, you can smash it. It's bloody, so grown-up sailors only, and bring a computer.",
+    boat: "BREAKPOINT is a 2D shooter with destructible levels. It's for mature audiences, and you'll need a computer.",
     hidden: false,
     building: true,
+    mature: true,
     link: "https://shipdit.github.io/BREAKPOINT/",
     image: "img/breakpoint.webp",
-    text: "A physics sandbox shooter where everything breaks. Every tool and weapon, no rules, nothing to lose. Made for a computer, and it's bloody.",
-    status: "Playable now, changing all the time",
+    text: "A 2D physics shooter with destructible levels. Play the campaign, fight through endless rooms or waves of enemies, or try out every weapon in the sandbox. Requires a computer.",
+    status: "Playable now. Updated often.",
     button: "Play BREAKPOINT"
   },
   {
     name: "Gridiron Tactics",
-    boat: "Gridiron Tactics: robot football with dice. It still needs some love, but so do I.",
+    boat: "Gridiron Tactics is turn-based robot football. You call the plays, and dice rolls settle each matchup.",
     hidden: false,
     building: true,
+    mature: false,
     link: "https://shipdit.github.io/GRIDIRON-TACTICS/",
     image: "img/gridiron.webp",
-    text: "Football in the Underground Robot League. Build the roster. Call the play. Let the dice decide.",
-    status: "Early version that still needs some love",
+    text: "Turn-based football with robot teams. Build a roster, read the other team's formation, and call the play. Dice rolls settle each matchup, and the first touchdown wins.",
+    status: "Playable now. Early version.",
     button: "Play Gridiron Tactics"
   },
   {
     name: "EXODUS: HORIZON",
     hidden: true,
     building: true,
+    mature: false,
     link: "",
     image: "",
-    text: "A sidescrolling mech-crawler. Burst, glide and battle for distance.",
-    status: "No playable site yet",
+    text: "A side-scrolling mech game.",
+    status: "Not playable yet.",
     button: "See the code"
   }
 ];
@@ -58,14 +63,15 @@ const GAMES = [
 const APPLICATIONS = [
   {
     name: "The Ledger of Influence",
-    boat: "The Ledger maps who's connected to whom, with sources. Follow one thread and lose an hour.",
+    boat: "The Ledger of Influence is a map of how people and organizations are connected, with sources.",
     hidden: false,
     building: true,
+    mature: false,
     link: "https://shipdit.github.io/ledger-of-influence/",
     image: "img/ledger.webp",
     wordmark: "The Ledger <i>of Influence</i>",
-    text: "Who is connected to whom, and how. An interactive map of thousands of people and organizations, where every tie cites a source.",
-    status: "Live, and still growing",
+    text: "An interactive map of how thousands of people and organizations are connected. Every connection cites its source.",
+    status: "Live. New entries are still being added.",
     button: "Open the Ledger"
   }
 ];

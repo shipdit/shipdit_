@@ -12,7 +12,7 @@ const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:
 const BASE=300, RATIO=1310/960, slip=document.getElementById("slip");
 const cv=$("canvas","fx"), boat=$("div","ship",`<div class="ship-in">${BOAT}<button class="grab" type="button" aria-label="Shipdit the tugboat. Press to poke him."></button><button class="mate" type="button" tabindex="-1" aria-label="Poke the first mate"></button></div>`);
 const bub=$("button","bub"); bub.type="button"; bub.hidden=true;
-const chat=$("div","chat",`<div class="chat-top"><b>Shipdit</b><span>Toy boat. Saves nothing you type.</span><button type="button" class="x" aria-label="Close chat"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div><div class="log" tabindex="0" aria-label="Chat with Shipdit"></div><div class="chips"></div><form autocomplete="off"><input maxlength="140" aria-label="Say something to Shipdit" placeholder="Say something" enterkeyhint="send"><button class="send" type="submit">Send</button></form>`);
+const chat=$("div","chat",`<div class="chat-top"><b>Shipdit</b><span>Scripted chat. Nothing you type is saved.</span><button type="button" class="x" aria-label="Close chat"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div><div class="log" tabindex="0" aria-label="Chat with Shipdit"></div><div class="chips"></div><form autocomplete="off"><input maxlength="140" aria-label="Say something to Shipdit" placeholder="Say something" enterkeyhint="send"><button class="send" type="submit">Send</button></form>`);
 chat.setAttribute("role","dialog"); chat.setAttribute("aria-label","Chat with Shipdit"); chat.hidden=true;
 const sr=$("div","sr"); sr.setAttribute("role","status");
 document.body.append(cv,chat,boat,bub,sr);
@@ -133,8 +133,8 @@ document.getElementById("t-talk").onclick=()=>openChat();
 bub.onclick=()=>openChat();
 
 /* ---------- chat ---------- */
-const SETS=[["Pick a game for me","Tell me a joke","Hide and seek","Do a trick"],["Give me a riddle","Pick a game for me","Tell me a story","Flip a coin"],["Rock paper scissors","Tell me a secret","Pick a game for me","Would you rather"],["Tell me a fact","Tell me my fortune","Do a trick","Pick a game for me"]];
-let START=SETS[0], setAt=0, topic=null, riddle=null, lastLine="";
+const SETS=[["Pick a game for me","Tell me a joke","Hide and seek","Do a trick"],["What is this site?","Pick a game for me","Tell me a fact","Flip a coin"],["Rock paper scissors","Where do you stream?","Pick a game for me","Would you rather"]];
+let START=SETS[0], setAt=0, topic=null, lastLine="";
 let busy=0, game=null, lastSay="", lastFocus=null, lost=0;
 const line=(who,t)=>{const d=$("div","msg "+who);d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight;return d};
 const chips=list=>{chipBox.replaceChildren(...list.map(c=>{const b=typeof c==="string"?$("button"):$("a");if(typeof c==="string"){b.type="button";b.textContent=c;b.onclick=()=>hear(c)}else{b.textContent=c[0];b.href=c[1];b.className="go"}return b}))};
@@ -152,44 +152,35 @@ const think=raw=>{const t=" "+plain(raw)+" ", w=t.trim().split(" ");
   if(/\bpassword|passcode\b/.test(t))return{say:TALK.password};
   if(PERSONAL.some(r=>r.test(raw)))return{say:TALK.theirInfo,hide:true};
   const quit=/\b(give up|stop|quit|never mind|nevermind|cancel)\b/.test(t);
-  if(game==="riddle"){const ans=riddle[1].split(" ");if(ans.some(a=>w.some(k=>near(k,a)))){game=null;return{say:pick(TALK.riddleRight),act:()=>{sfx.catch();party(x,y);jump(560)},chips:["Another riddle","Tell me a joke","Pick a game for me"]}}
-    if(quit||/\b(what is it|tell me (?:the|what) .*|answer|idk|dunno|no idea|don t know)\b/.test(t)){game=null;return{say:`It was: ${ans[0]}! Don't feel bad. I read the answers first.`,chips:["Another riddle","Tell me a joke","Do a trick"]}}
-    if(w.length<4&&!/\b(joke|game|trick|riddle|fact|story|hi|hello|bye)s?\b/.test(t))return{say:pick(TALK.riddleWrong),chips:["Give up","Another riddle"]};game=null}
-  if(game==="rps"){const me=["rock","paper","scissors"],u=me.findIndex(m=>w.some(k=>near(k,m)||m==="scissors"&&k==="scissor"));if(u>=0&&w.length<4){const b=Math.random()*3|0,o=(u-b+3)%3;return{say:`I pick ${me[b]}! ${o===0?"A tie! Great minds.":o===1?"You win! I demand a rematch.":"I win! I have no hands and I still win."}`,act:o===1?()=>{sfx.catch();party(x,y)}:null,chips:["Rock","Paper","Scissors","Stop"]}}if(quit){game=null;return{say:"Good game! My flippers are tired."}}game=null}
+  if(game==="rps"){const me=["rock","paper","scissors"],u=me.findIndex(m=>w.some(k=>near(k,m)||m==="scissors"&&k==="scissor"));if(u>=0&&w.length<4){const b=Math.random()*3|0,o=(u-b+3)%3;return{say:`I pick ${me[b]}! ${o===0?"It's a tie.":o===1?"You win! Go again?":"I win! Go again?"}`,act:o===1?()=>{sfx.catch();party(x,y)}:null,chips:["Rock","Paper","Scissors","Stop"]}}if(quit){game=null;return{say:"Good game!"}}game=null}
   if(game==="rather"){game=null;if(!/^(no|stop|another|next|give|tell|what|why|who|how|pick|do|can)\b/.test(t.trim()))return{say:pick(TALK.wouldYouBack),chips:["Would you rather","Tell me a joke","Pick a game for me"]}}
-  if(game==="seek"){const n=w.map(Number).find(n=>n>=1&&n<=20);if(n)return seek(n);if(quit){game=null;return{say:"The treasure stays hidden! For now."}}if(!/number|seek|guess/.test(t))game=null}
-  if(game==="mood"){game=null;const g=live(GAMES),q=/break|smash|blow|chaos|shoot/.test(t)?"BREAKPOINT":/plan|think|football|dice/.test(t)?"Gridiron Tactics":/robot|mech|build|upgrade/.test(t)?"SYNERGON":"",p=g.find(p=>p.name===q);if(p)return about(p)}
-  if(/\bwho (made|built|owns|runs|is behind|created)\b/.test(t))return{say:"Shipdit did! That's the streamer and builder behind all of this. That's all you'll get out of me, but the socials will tell you more.",chips:link("Twitch").concat(START.slice(0,2))};
-  if(/\bwho are you|your name|what are you\b/.test(t))return{say:"I'm Shipdit! Tugboat, greeter, professional floater."};
-  if(/\bhow old are you\b/.test(t))return{say:"Old enough to float. Young enough to splash about it."};
+  if(game==="seek"){const n=w.map(Number).find(n=>n>=1&&n<=20);if(n)return seek(n);if(quit){game=null;return{say:"Okay, game over."}}if(!/number|seek|guess/.test(t))game=null}
+  if(game==="mood"){game=null;const g=live(GAMES),q=/break|smash|blow|chaos|shoot/.test(t)?"BREAKPOINT":/plan|think|strateg|football|dice/.test(t)?"Gridiron Tactics":/robot|mech|build|upgrad/.test(t)?"SYNERGON":"",p=g.find(p=>p.name===q);if(p)return about(p)}
+  if(/\bwho (made|built|owns|runs|is behind|created)\b/.test(t))return{say:"Shipdit made it. I don't share personal details, but the social links are a good place to say hi.",chips:link("Twitch").concat(START.slice(0,2))};
+  if(/\bwho are you|your name|what are you\b/.test(t))return{say:"I'm Shipdit, the mascot for this site. I can help you find a game."};
+  if(/\bhow old are you\b/.test(t))return{say:"I don't have an age. I'm a cartoon boat."};
   if(PRIVATE.test(t)&&WHO.test(t)&&!/\b(how|does|do) (it|this|that) works?\b|\b(go|goes|going|get|are|is) (you |he |she |they )?live( now| today| tonight)? $|\bwhen\b.*\blive\b/.test(t))return{say:fresh(TALK.privateInfo)};
   const all=[...live(GAMES),...live(APPLICATIONS)], hit=all.find(p=>{const n=plain(p.name).replace(/^the /,"");return t.includes(n)||n.split(" ").some(k=>k.length>5&&t.includes(" "+k+" "))}); if(hit)return about(hit);
   const m=raw.replace(/,/g,"").match(/(-?\d+(?:\.\d+)?)\s*(\+|-|\*|x|×|\/|÷|plus|minus|times|divided by)\s*(-?\d+(?:\.\d+)?)/i);
-  if(m){const a=+m[1],b=+m[3],o=m[2].toLowerCase(),v=/\+|plus/.test(o)?a+b:/-|minus/.test(o)?a-b:/\/|÷|div/.test(o)?a/b:a*b;return{say:Number.isFinite(v)?`${+v.toFixed(4)}! I counted on my rivets.`:"Dividing by zero is how you get whirlpools. No thank you."}}
-  if(/\b(rock paper|rps|paper scissors)\b/.test(t)){game="rps";return{say:"Rock, paper, scissors! Ready? Pick yours.",chips:["Rock","Paper","Scissors"]}}
-  if(/\briddles?\b/.test(t)){game="riddle";riddle=pick(TALK.riddles);return{say:riddle[0],chips:["Give up","Another riddle"]}}
+  if(m){const a=+m[1],b=+m[3],o=m[2].toLowerCase(),v=/\+|plus/.test(o)?a+b:/-|minus/.test(o)?a-b:/\/|÷|div/.test(o)?a/b:a*b;return{say:Number.isFinite(v)?`That's ${+v.toFixed(4)}.`:"You can't divide by zero."}}
+  if(/\b(rock paper|rps|paper scissors)\b/.test(t)){game="rps";return{say:"Okay, pick one.",chips:["Rock","Paper","Scissors"]}}
   if(/\bwould you rather\b/.test(t)){game="rather";const q=pick(TALK.wouldYou);return{say:q,chips:["The first one","The second one"]}}
-  if(/\b(coin|heads or tails)\b/.test(t))return{say:`${pick(["Up it goes...","Flipping!","And... splash!"])} ${Math.random()<.5?"Heads!":"Tails!"}`,chips:["Flip a coin again","Roll a die","Pick a game for me"]};
-  if(/\b(roll|dice|die)\b/.test(t)&&/\b(roll|dice)\b/.test(t))return{say:`You rolled a ${1+Math.random()*6|0}! The harbor gasps.`,chips:["Roll again","Flip a coin","Rock paper scissors"]};
+  if(/\b(coin|heads or tails)\b/.test(t))return{say:`${Math.random()<.5?"Heads.":"Tails."}`,chips:["Flip a coin again","Roll a die","Pick a game for me"]};
+  if(/\b(roll|dice|die)\b/.test(t)&&/\b(roll|dice)\b/.test(t))return{say:`You rolled a ${1+Math.random()*6|0}.`,chips:["Roll again","Flip a coin","Rock paper scissors"]};
   if(/\b(fortune|predict|future|8 ?ball|will i|should i)\b/.test(t))return{say:pick(TALK.fortune),chips:["Tell me my fortune","Flip a coin","Tell me a joke"]};
-  if(/\b(story|stories|tale)\b/.test(t))return{say:pick(TALK.story),chips:["Another story","Tell me a joke","Pick a game for me"]};
-  if(/\b(poem|poems|poetry|rhyme|rap)\b/.test(t))return{say:pick(TALK.poem),chips:["Another poem","Tell me a story","Do a trick"]};
-  if(/\b(compliment|flatter|say something nice)\b/.test(t))return{say:pick(TALK.compliment)};
-  if(/\b(roast|insult)\b/.test(t))return{say:pick(TALK.roast),chips:["Compliment me","Tell me a joke"]};
   if(w.length<5&&/^(why|how come|really|tell me more|more|go on|and|explain|what do you mean|how so|for real)\b/.test(t.trim())&&(topic||w.length<3||/more|mean/.test(t))){const a=topic;topic=null;return{say:pick(a&&a.more||TALK.more)}}
   if(w.length<4&&/^(yes|yeah|yep|yup|ya|sure|ok|okay|please)\b/.test(t.trim())&&/\b(want|games\?) .*joke|jokes\?|joke to make up/i.test(lastLine))return{say:pick(TALK.jokes),chips:["Another joke","Tell me a fact","Pick a game for me"]};
   if(w.length<4&&/^(yes|yeah|yep|yup|ya|sure|aye|y|of course|absolutely|totally|no|nope|nah|n)\b/.test(t.trim())){const y=/^(yes|yeah|yep|yup|ya|sure|aye|y|of|abs|tot)/.test(t.trim()),a=topic&&(y?topic.yes:topic.no);topic=null;return{say:pick(a||(y?TALK.yes:TALK.no))}}
   if(w.length<3&&/^(ok|okay|k|kk|alright|cool ok|got it|fine)\b/.test(t.trim()))return{say:pick(TALK.ok)};
   if(/\b(another|something else|different)\b/.test(t)&&!/\b(jokes?|facts?|secrets?|tricks?)\b/.test(t))return about(pick(all.filter(p=>p.name!==lastSay)));
-  if(/\b(pick|recommend|suggest|which|choose|bored|surprise)\b/.test(t)){game="mood";return{say:"Ooh, a match to make! What are you in the mood for?",chips:["Smash everything","Build a mech","Plan a football play"]}}
-  if(/\b(games?|play|playing)\b/.test(t)&&!/\b(make|making|made|build|create|code)\b/.test(t))return{say:`There are ${live(GAMES).length} games in the harbor: ${live(GAMES).map(p=>p.name).join(", ")}. Which one?`,chips:live(GAMES).map(p=>p.name)};
-  if(/\b(apps?|applications?|tools?)\b/.test(t))return live(APPLICATIONS).length?about(live(APPLICATIONS)[0]):{say:"No applications docked right now."};
-  if(/\b(seek|hide|guess|treasure)\b/.test(t)){game="seek";treasure=1+Math.random()*20|0;tries=0;return{say:"I hid a treasure under one of 20 waves. Guess a number from 1 to 20 and I'll say warmer or colder.",chips:["5","10","15"]}}
-  if(/\b(trick|spin|flip|dance|jump)\b/.test(t))return{say:pick(TALK.trick),act:()=>{sfx.whee();jump(620);boat.classList.remove("roll");void boat.offsetWidth;boat.classList.add("roll");party(x,y)},chips:["Again! Trick!","Tell me a secret","Pick a game for me"]};
+  if(/\b(pick|recommend|suggest|which|choose|bored|surprise)\b/.test(t)){game="mood";return{say:"What do you feel like playing?",chips:["A shooter","Upgrading a mech","Football strategy"]}}
+  if(/\b(games?|play|playing)\b/.test(t)&&!/\b(make|making|made|build|create|code)\b/.test(t))return{say:`There are ${live(GAMES).length} games: ${live(GAMES).map(p=>p.name).join(", ")}. Which one?`,chips:live(GAMES).map(p=>p.name)};
+  if(/\b(apps?|applications?|tools?)\b/.test(t))return live(APPLICATIONS).length?about(live(APPLICATIONS)[0]):{say:"There are no applications up right now."};
+  if(/\b(seek|hide|guess|treasure)\b/.test(t)){game="seek";treasure=1+Math.random()*20|0;tries=0;return{say:"I'm thinking of a number from 1 to 20. Guess it, and I'll say warmer or colder.",chips:["5","10","15"]}}
+  if(/\b(trick|spin|flip|dance|jump)\b/.test(t))return{say:pick(TALK.trick),act:()=>{sfx.whee();jump(620);boat.classList.remove("roll");void boat.offsetWidth;boat.classList.add("roll");party(x,y)},chips:["Another trick","Tell me a joke","Pick a game for me"]};
   if(/\b(jokes?|laugh)\b|\bsomething funny\b/.test(t))return{say:fresh(TALK.jokes),chips:["Another joke","Tell me a fact","Pick a game for me"]};
   if(/\b(facts?|learn|teach)\b/.test(t))return{say:fresh(TALK.facts),chips:["Another fact","Tell me a joke","Hide and seek"]};
-  if(/\bsecrets?\b/.test(t))return{say:fresh(TALK.secret)};
-  if(/\b(help|can you do|what do you do)\b/.test(t))return{say:"I pick games, tell jokes, stories and riddles, flip coins, hide treasure, do tricks and chat about nearly anything. Mostly I float."};
+  if(/\b(help|can you do|what do you do)\b/.test(t))return{say:"I can tell you about the games and applications, help you pick one, or point you to the streams. I also have jokes, facts and a few small games."};
   let best=null,top=.6;for(const a of TALK.answers){let n=0;for(const p of a.phrases||[])if(t.includes(" "+p+" "))n=Math.max(n,2+p.split(" ").length*.5);
     if(a.words){a.list=a.list||a.words.split(" ");for(const k of w){let b=0;for(const v of a.list)b=Math.max(b,v===k?1:near(k,v)?.7:0);n+=b}}
     if(n>=top){top=n;best=a}}
@@ -204,11 +195,11 @@ const near=(a,b)=>{if(a===b)return true;if(a.length<4||b.length<4||a[0]!==b[0])r
 const link=n=>live(SOCIALS).filter(s=>s.name===n).map(s=>["Open "+s.name,s.link]);
 const about=p=>{lastSay=p.name;topic=null;return{say:p.boat||p.text,chips:playLink(p)}};
 let treasure=0,tries=0,before=99;
-const seek=n=>{tries++;const d=Math.abs(n-treasure),b=before;before=d;if(!d){game=null;before=99;return{say:`You found it in ${tries} ${tries===1?"guess! Are you a wizard":tries<5?"guesses! Sharp eyes":"guesses! Persistence pays"}. The treasure was friendship. And confetti.`,act:()=>{sfx.catch();party(x,y);jump(560)},chips:["Hide and seek again","Pick a game for me","Do a trick"]}}
-  const near=[n-3,n-1,n+2,n+4].filter(v=>v>0&&v<21);return{say:tries===1?(d<3?"Ooh, hot already!":d<7?"Warm-ish. Keep paddling.":"Brrr. Icebergs over there."):d<b?(d<3?"Boiling! So close!":"Warmer!"):d===b?"Same distance as before. Tricky.":"Colder!",chips:near.slice(0,4).map(String)}};
+const seek=n=>{tries++;const d=Math.abs(n-treasure),b=before;before=d;if(!d){game=null;before=99;return{say:`You found it in ${tries} ${tries===1?"guess":"guesses"}. Nice work!`,act:()=>{sfx.catch();party(x,y);jump(560)},chips:["Hide and seek again","Pick a game for me","Do a trick"]}}
+  const near=[n-3,n-1,n+2,n+4].filter(v=>v>0&&v<21);return{say:tries===1?(d<3?"Very close.":d<7?"Warm.":"Cold."):d<b?(d<3?"Very close!":"Warmer."):d===b?"Same distance as before.":"Colder.",chips:near.slice(0,4).map(String)}};
 const hear=raw=>{raw=raw.trim();if(!raw)return;wakeAudio();stir(true);START=SETS[++setAt%SETS.length];const r=think(raw);if(!r.keep)topic=null;lastLine=r.say;line("you",r.hide?"• • • (covered up)":raw);speak(r)};
 form.onsubmit=e=>{e.preventDefault();const v=input.value;input.value="";hear(v)};
-const openChat=()=>{if(!chat.hidden)return;wakeAudio();stir(true);sfx.boop();lastFocus=document.activeElement;bub.hidden=true;if(mode==="held"||mode==="fling")mode="follow";chat.hidden=false;fit();if(!log.children.length)speak({say:"Ahoy! Ask me about the games, or let's play. I don't share private info, and you shouldn't either!"});if(!touch)input.focus({preventScroll:true});else chat.querySelector(".log").focus({preventScroll:true})};
+const openChat=()=>{if(!chat.hidden)return;wakeAudio();stir(true);sfx.boop();lastFocus=document.activeElement;bub.hidden=true;if(mode==="held"||mode==="fling")mode="follow";chat.hidden=false;fit();if(!log.children.length)speak({say:"Hi! Ask me about the games, or pick one of these. Please don't share personal information here."});if(!touch)input.focus({preventScroll:true});else chat.querySelector(".log").focus({preventScroll:true})};
 const closeChat=()=>{busy++;chat.hidden=true;lastMove=0;if(lastFocus&&lastFocus.isConnected&&!lastFocus.hidden)lastFocus.focus({preventScroll:true})};
 chat.querySelector(".x").onclick=closeChat;
 const vv=window.visualViewport, fit=()=>{if(vv)chat.style.setProperty("--kb",Math.max(0,innerHeight-vv.height-vv.offsetTop)+"px")};
