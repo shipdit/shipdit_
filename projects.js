@@ -47,7 +47,7 @@ const GAMES = [
     name: "EXODUS: HORIZON",
     hidden: true,
     building: true,
-    link: "https://github.com/shipdit/exodus-horizon",
+    link: "",
     image: "",
     text: "A sidescrolling mech-crawler. Burst, glide and battle for distance.",
     status: "No playable site yet",
@@ -73,7 +73,5 @@ const APPLICATIONS = [
 const SOCIALS = [
   { name: "Twitch",    handle: "shipdit_",   link: "https://www.twitch.tv/shipdit_",       hidden: false },
   { name: "YouTube",   handle: "Shipdit_",   link: "https://www.youtube.com/@Shipdit_1",   hidden: false },
-  { name: "X",         handle: "@shipdit_",  link: "https://x.com/shipdit_",               hidden: false },
-  { name: "Instagram", handle: "@shipdit_",  link: "https://www.instagram.com/shipdit_/",  hidden: false },
-  { name: "GitHub",    handle: "shipdit",    link: "https://github.com/shipdit",           hidden: false }
+  { name: "X",         handle: "@shipdit_",  link: "https://x.com/shipdit_",               hidden: false }
 ];

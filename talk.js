@@ -42,8 +42,6 @@ const TALK = {
     { words: "stream streaming streams twitch live watch follow", say: ["The captain streams on Twitch as shipdit_. Go throw a follow overboard!"], go: "Twitch" },
     { words: "youtube video videos subscribe", say: ["There's a YouTube channel too. Mind the old clips, they've got barnacles."], go: "YouTube" },
     { words: "twitter tweet x", say: ["Short messages, big ocean. Shipdit is on X."], go: "X" },
-    { words: "instagram insta ig photo photos", say: ["Pictures! I hope they got my good side. I only have good sides."], go: "Instagram" },
-    { words: "github code repo source", say: ["The workshop is on GitHub. Watch your step, there's lumber."], go: "GitHub" },
     { words: "contact socials social reach dm message collab", say: ["Best way to reach the crew is through the socials on this page. Twitch is home port."], go: "Twitch" },
     { words: "construction progress unfinished done finished broken bug bugs", say: ["Everything here is still being built. If you find a loose plank, that's a feature with a splinter."] },
     { words: "shipdit site brand about", say: ["Shipdit is a little ship with big dreams: streams, browser games and applications, all built in the open."] },
