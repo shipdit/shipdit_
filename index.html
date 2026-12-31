@@ -10,16 +10,16 @@
 <meta property="og:description" content="Browser games, applications and streams.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shipdit.github.io/shipdit_/">
-<meta property="og:image" content="https://shipdit.github.io/shipdit_/img/banner.png">
+<meta property="og:image" content="https://shipdit.github.io/shipdit_/img/banner.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Shipdit wordmark next to a smiling red tugboat">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#55b4ee">
-<link rel="icon" type="image/png" sizes="64x64" href="img/icon.png">
-<link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png">
-<link rel="apple-touch-icon" href="img/app-180.png">
-<link rel="manifest" href="site.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="img/icon.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="img/icon-512.png?v=2">
+<link rel="apple-touch-icon" href="img/app-180.png?v=2">
+<link rel="manifest" href="site.webmanifest?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Source+Serif+4:ital,wght@0,700;1,500&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2a1a2e;--red:#dc1f3c;--gold:#f7b21b;--cream:#fff6e6;--sky:#8fd3f7;--sea:#2b8fd6;--deep:#125a9e;--floor:#0b3566}
@@ -148,7 +148,7 @@ nav button[aria-pressed=false] .on{display:none}
     <nav aria-label="Sections"><a href="#games">Games</a><a href="#applications">Applications</a><a href="#socials">Socials</a><button type="button" id="mute" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="on" d="M16 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg><span>Sound on</span></button></nav>
     <div class="hero">
       <div>
-        <h1><svg viewBox="0 0 600 200" role="img" aria-label="Shipdit"><g font-family="Fredoka,sans-serif" font-weight="700" font-size="168" text-anchor="middle" stroke-linejoin="round" stroke-linecap="round" id="mark"></g></svg></h1>
+        <h1><svg viewBox="0 0 600 200" role="img" aria-label="Shipdit"><g font-family="Fredoka,sans-serif" font-weight="700" font-size="150" text-anchor="middle" stroke-linejoin="round" stroke-linecap="round" id="mark"></g></svg></h1>
         <p class="tag">Games, applications and streams.</p>
         <p class="lead">Everything here runs in your browser, with nothing to install.</p>
       </div>
@@ -176,8 +176,8 @@ nav button[aria-pressed=false] .on{display:none}
 <script>
 {
   // Wordmark: white letters, dark outline, red underside, like the Shipdit logo
-  const rows=[[ [..."Shipdit"], [62,165,240,312,404,484,536], [4,-6,4,10,-2,2,-8], [-4,2,-2,3,-3,2,4] ]];
-  document.getElementById("mark").innerHTML=[["#2a1a2e",44,14],["#dc1f3c",20,12],["#2a1a2e",26,0],["#fff",6,0]].map(([c,w,dy])=>
+  const rows=[[ [..."Shipdit"], [79,171,241,309,400,469,529], [2,-5,3,7,-1,0,-5], [-3,2,-2,2,-2,2,3] ]];
+  document.getElementById("mark").innerHTML=[["#2a1a2e",40,14],["#dc1f3c",18,12],["#2a1a2e",24,0],["#fff",4,0]].map(([c,w,dy])=>
     rows[0][0].map((l,i)=>`<text x="${rows[0][1][i]}" y="${148+rows[0][2][i]+dy}" rotate="0" transform="rotate(${rows[0][3][i]} ${rows[0][1][i]} 100)" fill="${c}" stroke="${c}" stroke-width="${w}">${l}</text>`).join("")).join("");
 
   const icons={
@@ -204,6 +204,6 @@ nav button[aria-pressed=false] .on{display:none}
   document.getElementById("socials").innerHTML=SOCIALS.filter(s=>!s.hidden).map(s=>`<li><a href="${s.link}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[s.name]||""}</svg><span><b>${s.name}</b><span>${s.handle}</span></span></a></li>`).join("");
 }
 </script>
-<script src="boat.js"></script>
+<script src="boat.js?v=2"></script>
 </body>
 </html>
