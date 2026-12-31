@@ -1,0 +1,12 @@
+{
+  "name": "Shipdit",
+  "short_name": "Shipdit",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#55b4ee",
+  "theme_color": "#55b4ee",
+  "icons": [
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
