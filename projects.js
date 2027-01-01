@@ -5,6 +5,9 @@
    TAKE OFF THE UNDER CONSTRUCTION TAPE:  change  building: true  to  building: false
    SHOW THE MATURE AUDIENCE WARNING:      mature: true
 
+   computerOnly: true takes the Play button off phones.
+   News, the schedule, Discord and the other extras are in extras.js.
+
    WHAT THE BOAT SAYS ABOUT IT:  the  boat:  line
 
    This file is public. Anyone can read it, even the hidden entries,
@@ -20,6 +23,9 @@ const GAMES = [
     link: "https://shipdit.github.io/SYNERGON/",
     image: "img/synergon.webp",
     text: "Your mech fights on its own, and you choose its upgrades. Combine upgrades that work well together, unlock new pilots, and survive as long as you can.",
+    clip: "media/synergon.mp4",
+    page: "synergon.html",
+    works: ["Best on a computer"],
     status: "Playable now. New pilots are still being added.",
     button: "Play SYNERGON"
   },
@@ -31,7 +37,11 @@ const GAMES = [
     mature: true,
     link: "https://shipdit.github.io/BREAKPOINT/",
     image: "img/breakpoint.webp",
-    text: "A 2D physics shooter with destructible levels. Play the campaign, fight through endless rooms or waves of enemies, or try out every weapon in the sandbox. Requires a computer.",
+    text: "A 2D physics shooter with destructible levels. Play the campaign, fight through endless rooms or waves of enemies, or try out every weapon in the sandbox.",
+    clip: "media/breakpoint.mp4",
+    page: "breakpoint.html",
+    works: ["Computer only", "Keyboard and mouse"],
+    computerOnly: true,
     status: "Playable now. Updated often.",
     button: "Play BREAKPOINT"
   },
@@ -44,6 +54,9 @@ const GAMES = [
     link: "https://shipdit.github.io/GRIDIRON-TACTICS/",
     image: "img/gridiron.webp",
     text: "Turn-based football with robot teams. Build a roster, read the other team's formation, and call the play. Dice rolls settle each matchup, and the first touchdown wins.",
+    clip: "media/gridiron.mp4",
+    page: "gridiron.html",
+    works: ["Best on a computer"],
     status: "Playable now. Early version.",
     button: "Play Gridiron Tactics"
   },
